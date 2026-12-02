@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "families": [
+    {"id":"efr32-xg22","pattern":"\\bEFR32(?:BG|FG|MG)22[A-Z0-9_]*\\b","reference":"references/mcu/efr32-xg22.md"},
     {"id":"stm32","pattern":"\\bSTM32(?:F[01347]|G[04]|L[0145]|U[035]|H[57])[A-Z0-9_]*\\b","reference":"references/mcu/stm32.md"},
     {"id":"espressif","pattern":"\\bESP32(?:[-_]?(?:S[23]|C(?:61|[2356])|H2|P4))?(?:[-_][A-Z0-9]+)*\\b","reference":"references/mcu/espressif.md"},
     {"id":"nxp","pattern":"\\b(?:MIMXRT[A-Z0-9_]*|IMXRT[A-Z0-9_]*|LPC55[A-Z0-9_]*|MCX[A-Z][A-Z0-9_]*|MK(?:L|V|E|[0-9])[A-Z0-9_]+)\\b","reference":"references/mcu/nxp.md"},

@@ -3,9 +3,9 @@ import path from 'node:path';
 import { inspectProject, parseArgs, printError, skillRoot } from './lib/project.mjs';
 
 try {
-  const args = parseArgs(process.argv.slice(2), { values: ['root', 'target'] });
-  if (args.positionals.length) throw new Error('Usage: doctor.mjs [--root directory] [--target path]');
-  const context = inspectProject(args.root, args.target);
+  const args = parseArgs(process.argv.slice(2), { values: ['root', 'target', 'compile-db'] });
+  if (args.positionals.length) throw new Error('Usage: doctor.mjs [--root directory] [--target path] [--compile-db file]');
+  const context = inspectProject(args.root, args.target, { compileDb: args['compile-db'] });
   const metadata = fs.readFileSync(path.join(skillRoot, 'agents/openai.yaml'), 'utf8');
   const hookFile = path.join(context.root, '.codex/hooks.json');
   const findings = [];

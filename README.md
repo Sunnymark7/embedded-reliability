@@ -2,9 +2,13 @@
 
 面向 Codex 的中文优先嵌入式开发技能。根据工程证据识别 MCU/运行上下文，约束架构、驱动、内存、指针、并发、DMA、模拟采集、数字通信和代码书写。支持 Linux 内核、Linux 用户态、MCU 裸机/RTOS 与便携 C/C++ 的分开处理。
 
-**默认写简单、清晰、符合现有嵌入式规范的代码。** 必要检查放在真实边界，内部已保证的契约不重复校验；注释说明用途、单位、所有权、上下文和设计原因。没有当前需求时，不增加通用 HAL、锁、重试、引用计数或恢复状态机。额外保护有明显成本时先给具体方案和取舍，由用户决定，主体工作继续。
+**默认写简单、清晰、符合现有嵌入式规范的代码。** 必要检查放在真实边界，内部已保证的契约不重复校验；注释说明用途、单位、所有权、上下文和设计原因。没有当前需求时，不增加通用 HAL、锁、重试、引用计数或恢复状态机。额外保护按本次需求、资源成本和现有授权选择，超出范围的取舍再确认。
 
-2.1 版修复了注释误识别、子目录启动漏父级证据、同系列不同型号合并、混合工程 hook 范围问题；共用型号词典，加入按目标文件读取编译定义及可选 JSON 组件声明。设计取舍见 [适度设计](skills/embedded-reliability/references/proportionate-design.md)。
+## v2.3.0
+
+- 根据截止期、阻塞和资源预算选择裸机、RTOS 或 Linux。应用、中间、驱动与板级层的依赖和外设状态归属见 [架构与运行模型](skills/embedded-reliability/references/profiles-and-architecture.md)。
+- 按外设响应级别选择硬件触发、IRQ、DMA 或有界轮询，核对时钟、请求路由和实际驻留。新增 EFR32xG22 和头环案例。 [外设事件与低功耗](skills/embedded-reliability/references/peripheral-event-design.md) · [头环案例](skills/embedded-reliability/references/cases/headband-v1.0.12.md)
+- 将发布配置、回归、容量、镜像哈希和台架结果关联起来。`context` 与 `doctor` 支持 `--compile-db`，可显示对应编译单元和运行模型线索。 [构建与固件交付](skills/embedded-reliability/references/build-release-and-validation.md) · [自动化说明](skills/embedded-reliability/references/automation.md)
 
 技能入口：[SKILL.md](skills/embedded-reliability/SKILL.md)。规范检索与来源：[来源综合](skills/embedded-reliability/references/standards-and-sources.md)。
 
@@ -56,6 +60,7 @@
 
 | 系列 | 审查重点 |
 | --- | --- |
+| EFR32 BG22/FG22/MG22 | PRS、LETIMER、LDMA 与能量模式，支持 `.slcp` 目标线索 |
 | STM32 常见 F/G/L，F7/H7，L5/U5/H5 | DMA 可达性、TCM/cache、H7 子线/双核、安全域、Cube 配置 |
 | ESP32/S2/S3、C/H/P 子线 | 精确 IDF target、ISR 整条调用链、PSRAM/DMA 与 SDK 版本 |
 | NXP i.MX RT / LPC55；Kinetis/MCX 入口 | XIP、cache/TCM、DMA、TrustZone；不与 Linux i.MX MPU 混用 |
@@ -98,7 +103,7 @@ cc -std=c11 -Wall -Wextra -Wconversion -Wsign-conversion -Wshadow -Werror skills
 
 CI 使用 Ubuntu/Windows 测试 Node 脚本，GCC/Clang 编译 C11 例子，并单独运行 ASan/UBSan。测试与覆盖边界见 [审查报告](docs/mcu-review.md)。
 
-47 项脚本测试覆盖配置/目标证据、组件隔离、触发和边界；它们不等于真实模型行为评测。可用于后续模型端验收的任务与判据见 [行为评测场景](docs/behavior-evaluation.md)，不会自动调用收费模型或操作板卡。
+脚本测试覆盖配置与目标证据、独立目录编译数据库、运行模型、组件隔离和 Hook 边界。模型行为评测单独运行。可用于后续模型端验收的任务与判据见 [行为评测场景](docs/behavior-evaluation.md)，不会自动调用收费模型或操作板卡。
 
 C11 协议示例只用于 `CHAR_BIT == 8` 且提供精确宽度整数类型的目标；不适用于 C28x 的直接复用。没有烧录/实板、完整 MISRA 工具链或形式验证时，不宣称这些检查已完成。
 

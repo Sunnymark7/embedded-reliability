@@ -8,6 +8,7 @@ context 输出 `candidates` 是由源码/构建线索匹配的系列；命中 `S
 
 | 系列线索 | 加载参考 | 覆盖与重点 |
 | --- | --- | --- |
+| EFR32 BG22 / FG22 / MG22 | [Silicon Labs xG22](mcu/efr32-xg22.md) | PRS、LETIMER、LDMA、不同能量模式的时钟和板级唤醒 |
 | STM32 F0/F1/F3/F4/G0/G4/L0/L4、F7/H7、L5/U5/H5 | [STM32](mcu/stm32.md) | 分组审查；缓存/TCM、H7 子线/单双核、TrustZone、Cube 配置 |
 | ESP32 / S2 / S3 / C2/C3/C5/C6/C61/H2/P4 | [Espressif](mcu/espressif.md) | Xtensa/RISC-V 不是同一 port；IRAM 调用链、capability 内存、PSRAM/IDF 版本 |
 | i.MX RT、LPC55、Kinetis/MCX | [NXP](mcu/nxp.md) | RT 与 i.MX Linux MPU 区别、cache/TCM、XIP 与安全域；其余按目标手册 |

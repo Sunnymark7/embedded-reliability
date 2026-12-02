@@ -12,6 +12,8 @@
 
 `MCU-04` 必须：明确 init/idle/busy/error/stopping 等实际状态，防止并发启动同一通道、重置与回调竞态。ISR 记录必要状态并唤醒任务；错误回调也必须归还缓冲/终结事务。SDK 回调签名与调用上下文以目标版本为准。
 
+外设事件如何分派到硬件、IRQ、DMA 和前台，以及何时采用 FIFO 批读或有界轮询，见 [外设事件设计](peripheral-event-design.md)。
+
 ## DMA、缓存与内存域
 
 `MCU-05` 必须：从具体芯片 bus matrix/内存手册确认 DMA 可达区域，不假设任意 SRAM/TCM/外部存储可访问。buffer 的链接段、对齐和实际链接地址需要 map/运行地址证据。

@@ -29,7 +29,7 @@ export function handleHook(event) {
   const skillFile = path.join(skillRoot, 'SKILL.md');
   if (name === 'UserPromptSubmit') {
     if (!relevantPrompt(event.prompt)) return null;
-    return feedback(name, `Embedded task: use $embedded-reliability at ${skillFile}. Load only task-relevant context and references. Preserve read-only scope; verify hardware facts needed for this change. Use the simplest correct implementation, reuse internal contracts, and ask before adding optional costly protection mechanisms. No hardware validation is implied.`);
+    return feedback(name, `Embedded task: use $embedded-reliability at ${skillFile}. Load only task-relevant context and references. Preserve read-only scope; verify hardware facts needed for this change. Use the simplest correct implementation, reuse internal contracts, and resolve in-scope tradeoffs using project evidence. No hardware validation is implied.`);
   }
   if (name !== 'PostToolUse') return null;
   const paths = editedPaths(event);

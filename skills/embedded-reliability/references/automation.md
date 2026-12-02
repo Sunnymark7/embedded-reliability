@@ -16,6 +16,7 @@
 
 ```sh
 node "<skill-base-dir>/scripts/context.mjs" --target src/sensor.c
+node "<skill-base-dir>/scripts/context.mjs" --target src/sensor.c --compile-db build/compile_commands.json
 node "<skill-base-dir>/scripts/doctor.mjs"
 node "<skill-base-dir>/scripts/detect.mjs" src/sensor.c src/protocol.c
 node "<skill-base-dir>/scripts/detect.mjs" --strict src/protocol.c
@@ -26,9 +27,9 @@ node "<skill-base-dir>/scripts/hook-admin.mjs" off
 
 未传 `--root` 时从 cwd 向上发现 Git 根；没有 Git 时使用最近工程边界。显式 `--root <directory>` 是硬边界，目标不可逃出。`--target` 相对于调用 cwd；文件目标只扫描相邻源码和适用的祖先配置，不递归扫描其他产品。输出 `scope` 为适用组件，`scanScope` 为实际源码扫描目录；目录目标明确扫描其子树。
 
-型号证据保留完整 token、来源和等级：profile 声明 100、目标编译定义 95、`.ioc`/`sdkconfig` 90、其他构建配置 70、源码线索 30。等级帮助定位依据，不证明硬件；高等级目标互不兼容时输出 `identityConflicts`，不能简单取最高分消除冲突。同系列不同 part 分别保留；注释不参与识别。尚不解释 CMake 条件或完整 C 预处理，`#if` 中非激活代码仍可能是弱线索。
+型号证据保留完整 token、来源和等级：profile 声明 100、目标编译定义 95、`.ioc`/`.slcp`/`sdkconfig` 90、其他构建配置 70、源码线索 30。等级帮助定位依据，不证明硬件；高等级目标互不兼容时输出 `identityConflicts`，不能简单取最高分消除冲突。同系列不同 part 分别保留；注释不参与识别。尚不解释 CMake 条件或完整 C 预处理，`#if` 中非激活代码仍可能是弱线索。
 
-`compile_commands.json` 只读取对应文件/子树的 `-D` 或 `/D` 定义，不执行命令。编译器 wrapper、复杂引号/响应文件、缺失/过大数据库不保证识别，真实目标构建仍需核对。源码 clue 不能压过项目已明确的 linux-user/portable-core 组件范围。
+`compile_commands.json` 只读取对应文件/子树的 `-D` 或 `/D` 定义，不执行命令。独立构建目录通过 `--compile-db` 显式指定根内目标数据库。结果 `compileDatabases` 区分匹配、无对应编译单元、无法读取、超限及格式错误。默认扫描上限 1 MiB，显式数据库上限 64 MiB。`runtimeModel` 提供运行模型候选与源码线索，未知或多种 MCU 线索冲突时回到真实构建确认。编译器 wrapper、复杂引号/响应文件、缺失/过大数据库不保证识别，真实目标构建仍需核对。源码 clue 不能压过项目已明确的 linux-user/portable-core 组件范围。
 
 ## 可选项目声明
 

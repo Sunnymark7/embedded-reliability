@@ -167,3 +167,61 @@ test('doctor does not require MCU identity for declared Linux work', t => {
   assert.equal(child.status, 0, child.stderr);
   assert(!JSON.parse(child.stdout).findings.includes('MCU_IDENTITY_NOT_DISCOVERED'));
 });
+
+
+test('Simplicity Studio target identifies BG22 and its cooperative main from a driver file', t => {
+  const root = fixture(t);
+  put(root, 'headband/project.slcp', 'component:\n- {id: EFR32BG22C224F512GM32}\n# EFR32MG22C112F512IM40\n');
+  put(root, 'headband/main.c', 'int main(void) { for (;;) { sl_system_process_action(); sl_power_manager_sleep(); } }');
+  put(root, 'headband/drivers/afe.c', 'void process(void) {}');
+  put(root, 'web/helper.c', 'void helper(void) {}');
+  const report = inspectProject(root, 'headband/drivers/afe.c');
+  assert.equal(report.scope, 'headband');
+  assert.deepEqual(report.candidates[0].parts, ['EFR32BG22C224F512GM32']);
+  assert.equal(report.candidates[0].evidence[0].kind, 'build-configuration');
+  assert.equal(report.runtimeModel.candidate, 'bare-metal-cooperative');
+  assert.equal(report.runtimeModel.evidence[0].file, 'headband/main.c');
+  assert.equal(inspectProject(root, 'web/helper.c').runtimeModel.candidate, 'unknown');
+});
+
+test('context and doctor accept an explicit database in an ignored build directory', t => {
+  const root = fixture(t);
+  put(root, 'src/first.c', 'int main(void) { vTaskStartScheduler(); }');
+  put(root, 'src/other.c', 'void other(void) {}');
+  put(root, 'build/compile_commands.json', [
+    { directory: root, file: 'src/first.c', arguments: ['cc', '-DSTM32H743VIT6', '-c', 'src/first.c'] },
+  ]);
+  assert.equal(inspectProject(root, 'src/first.c').hasCompilationDatabase, false);
+
+  for (const name of ['context', 'doctor']) {
+    const child = spawnSync(process.execPath, [
+      path.join(repo, 'skills/embedded-reliability/scripts', name + '.mjs'),
+      '--root', root, '--target', 'src/first.c', '--compile-db', 'build/compile_commands.json',
+    ], { encoding: 'utf8' });
+    assert.equal(child.status, 0, child.stderr);
+    const output = JSON.parse(child.stdout);
+    const report = name === 'doctor' ? output.context : output;
+    assert.deepEqual(report.compileDatabases, [
+      { file: 'build/compile_commands.json', status: 'matched', matchingUnits: 1 },
+    ]);
+    assert.equal(report.candidates[0].parts[0], 'STM32H743VIT6');
+    assert.equal(report.runtimeModel.candidate, 'rtos');
+  }
+
+  const options = { compileDb: 'build/compile_commands.json' };
+  assert.equal(inspectProject(root, 'src/other.c', options).compileDatabases[0].status, 'unmatched');
+  put(root, 'build/compile_commands.json', '[');
+  const invalid = inspectProject(root, 'src/first.c', options);
+  assert.equal(invalid.compileDatabases[0].status, 'invalid');
+  assert(invalid.gaps.includes('invalid-compilation-database'));
+});
+
+test('an explicitly selected compilation database must remain inside the project boundary', t => {
+  const root = fixture(t);
+  const neighbor = fixture(t);
+  put(root, 'main.c', 'int main(void) { return 0; }');
+  put(neighbor, 'compile_commands.json', []);
+  assert.throws(() => inspectProject(root, 'main.c', {
+    compileDb: path.join(neighbor, 'compile_commands.json'),
+  }), /escapes/);
+});
